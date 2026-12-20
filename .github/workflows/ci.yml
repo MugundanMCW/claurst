@@ -46,15 +46,13 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libasound2-dev pkg-config
 
-      # BoringSSL (btls-sys, via wreq) picks its assembly from CMAKE_SYSTEM_PROCESSOR.
-      # On the arm64 runner CMake reports AMD64 and BoringSSL selects x86_64 assembly,
-      # which fails to link. Tell CMake the target processor explicitly.
-      - name: Set CMake target processor (Windows ARM64)
+      # BoringSSL (btls-sys, via wreq) needs clang to assemble its ARM64 .S files on
+      # Windows; MSVC's cl.exe cannot, and the link then fails on missing .obj files.
+      # Use the ClangCL toolset of the Visual Studio generator.
+      - name: Use the ClangCL toolset for BoringSSL (Windows ARM64)
         if: matrix.os == 'windows-11-arm'
         shell: bash
-        run: |
-          printf 'set(CMAKE_SYSTEM_NAME Windows)\nset(CMAKE_SYSTEM_PROCESSOR ARM64)\n' > "$RUNNER_TEMP/woa.cmake"
-          echo "CMAKE_TOOLCHAIN_FILE=$(cygpath -m "$RUNNER_TEMP/woa.cmake")" >> "$GITHUB_ENV"
+        run: echo "CMAKE_GENERATOR_TOOLSET=ClangCL" >> "$GITHUB_ENV"
 
       - name: Cache cargo registry & build
         uses: actions/cache@v4
