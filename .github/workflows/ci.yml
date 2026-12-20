@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, "windows-arm64-ci"]
     paths:
       - 'src-rust/**'
       - '.github/workflows/ci.yml'
